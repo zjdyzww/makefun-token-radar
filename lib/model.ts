@@ -761,7 +761,15 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
   return null;
 }
 
-/** A compact data.js: the dashboard's whole dataset as one script, no fetch and no network. */
+/**
+ * A compact data.js: the dashboard's whole dataset as one script, no fetch and no network.
+ *
+ * Serializes the radar data to a JavaScript script that sets window.RADAR.
+ * The dashboard reads this data directly, avoiding any network requests.
+ *
+ * @param radar The radar data to serialize.
+ * @returns The data.js script content.
+ */
 export function dataScript(radar: RadarData): string {
   return `window.RADAR=${JSON.stringify(radar)};\n`;
 }
