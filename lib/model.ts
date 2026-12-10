@@ -45,7 +45,17 @@ export interface Snapshot {
   watchlist: string[];
 }
 
-/** The model's constants, as the dashboard states them and the sandbox may change them. */
+/**
+ * The model's constants, as the dashboard states them and the sandbox may change them.
+ *
+ * base_multiple: the fraction of TVL that forms the base of the implied value.
+ * growth_weight: how strongly the 7-day growth rate influences the implied value.
+ * growth_floor/cap: the clamping bounds for the growth rate (in percent).
+ * maturity_floor: the minimum maturity multiplier for very young protocols.
+ * maturity_range: the range of the maturity multiplier (floor + range = maximum).
+ * maturity_days: the number of days for a protocol to reach full maturity.
+ * unknown_age_days: the assumed age for protocols with no listed_at date.
+ */
 export interface ModelConstants {
   base_multiple: number;
   growth_weight: number;

@@ -46,6 +46,7 @@
     return Math.max(1, Math.round(row.tvl_usd * model.base_multiple * growthMult * maturity * catMult));
   }
 
+  // DOM element builder: creates an element with attributes and children.
   function el(tag, attrs) {
     var node = document.createElement(tag);
     if (attrs) {
@@ -349,6 +350,7 @@
     }
   }
 
+  // Render the entire dashboard: header, lede, controls, table, and model panel.
   function render() {
     app.textContent = '';
     var shell = el('div', { class: 'shell' });
