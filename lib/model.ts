@@ -572,6 +572,10 @@ export function stepText(step: FarmStep): string {
  * Used in farm step text generation.
  */
 function chainOf(p: SnapshotProtocol): string {
+  // The farm plan references the protocol's primary chain by name.
+  // chains[0] is the first entry in the snapshot's chain list (the primary
+  // chain, by convention). If the list is empty, fall back to a generic
+  // phrase so the step text still reads naturally.
   return p.chains.length > 0 ? p.chains[0]! : 'its main chain';
 }
 
@@ -585,6 +589,13 @@ function chainOf(p: SnapshotProtocol): string {
  * - Otherwise: $50
  */
 function capitalFor(p: SnapshotProtocol): number {
+  // Capital scales with TVL: larger protocols can absorb a larger position
+  // without moving their TVL meaningfully. The thresholds are:
+  // - >= $5B TVL: $250 position (a blue-chip protocol, $250 is negligible)
+  // - >= $1B TVL: $150 position
+  // - >= $100M TVL: $100 position
+  // - Otherwise: $50 position (small protocol, keep the position small)
+  // These are the amounts the farm plan tells the reader to commit.
   if (p.tvl_usd >= 5_000_000_000) return 250;
   if (p.tvl_usd >= 1_000_000_000) return 150;
   if (p.tvl_usd >= 100_000_000) return 100;
