@@ -359,6 +359,13 @@ function actionFor(p: SnapshotProtocol, capital: number, chain: string): string 
 /**
  * A protocol's farm plan: six steps, each an action with a cost and a time. The plan is derived from
  * the protocol's own record (category, chains, TVL, age), never from a hand-written list of names.
+ *
+ * Step 1: Set up a fresh wallet (security).
+ * Step 2: Make the primary action (category-dependent).
+ * Step 3: Weekly qualifying activity.
+ * Step 4: Hold the position for the qualifying window.
+ * Step 5: Check for rewards before withdrawing.
+ * Step 6: Log everything for reproducibility.
  */
 export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const chain = chainOf(p);
