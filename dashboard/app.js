@@ -41,6 +41,12 @@
   }
   // The model in one function: the page recomputes a row from the snapshot figures and checks the
   // number board.json carries, so the page's code and the board's data are visibly the same arithmetic.
+  //
+  // Formula: implied = TVL * base_multiple * growth_mult * maturity * category_mult
+  // where:
+  //   growth_mult = 1 + (growth / 100) * growth_weight
+  //   maturity = maturity_floor + (min(max(age, 0), maturity_days) / maturity_days) * maturity_range
+  //   category_mult = row.category_multiplier || 1.0
   function impliedOf(row, model) {
     var growth = Math.min(model.growth_cap, Math.max(model.growth_floor, row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d));
     var growthMult = 1 + (growth / 100) * model.growth_weight;
@@ -51,6 +57,13 @@
   }
 
   // DOM element builder: creates an element with attributes and children.
+  //
+  // Special attribute keys:
+  //   class -> className
+  //   text  -> textContent
+  //   html  -> innerHTML
+  //   on*   -> addEventListener (e.g., onclick -> click)
+  //   others -> setAttribute
   function el(tag, attrs) {
     var node = document.createElement(tag);
     if (attrs) {
@@ -106,12 +119,17 @@
     if (c.indexOf('insurance') >= 0) return 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' and keep the policy.';
     return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
   }
+  // Format a farm step as a single string: "action Cost: X. Time: Y."
+  // Truncates to 600 characters if too long, pads to 20 characters if too short.
   function stepText(step) {
     var s = step.text + ' Cost: ' + step.cost + '. Time: ' + step.time + '.';
     if (s.length > 600) s = s.slice(0, 596) + '...';
     if (s.length < 20) s = s + " Hold the position and check the protocol's own page.";
     return s;
   }
+  // Generate the 6-step farm plan for a protocol.
+  // Steps: 1) fresh wallet, 2) primary action, 3) weekly activity,
+  //        4) hold for qualifying window, 5) check rewards, 6) log everything.
   function farmSteps(p) {
     var chain = chainOf(p);
     var capital = capitalFor(p);
