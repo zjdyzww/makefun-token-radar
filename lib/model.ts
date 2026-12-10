@@ -647,7 +647,16 @@ export function radarRow(row: BoardRow): RadarRow {
   };
 }
 
-/** Everything the dashboard renders, from the snapshot. */
+/**
+ * Everything the dashboard renders, from the snapshot.
+ *
+ * Builds both the board (ranked rows) and the radar data (the compact view
+ * the dashboard reads from data.js).
+ *
+ * @param snapshot The parsed snapshot.
+ * @param model The model constants (defaults to the built-in MODEL).
+ * @returns The board rows and the radar data.
+ */
 export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): { board: BoardRow[]; radar: RadarData } {
   const board = buildBoard(snapshot, model);
   const live = liveRows(snapshot);
@@ -668,7 +677,15 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
   return { board, radar };
 }
 
-/** The snapshot out of a file's text, refused unless it is the shape the model scores. */
+/**
+ * The snapshot out of a file's text, refused unless it is the shape the model scores.
+ *
+ * Parses and validates the snapshot JSON. Throws SnapshotError if the JSON
+ * is malformed or missing required fields.
+ *
+ * @param text The snapshot file's content.
+ * @returns The parsed snapshot.
+ */
 export function parseSnapshot(text: string): Snapshot {
   let raw: unknown;
   try {
