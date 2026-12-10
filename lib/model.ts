@@ -373,12 +373,24 @@ export function isRankable(p: SnapshotProtocol): boolean {
   return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name);
 }
 
-/** The snapshot's protocol by slug. */
+/**
+ * The snapshot's protocol by slug.
+ *
+ * Builds a Map for O(1) lookup by slug. Used to check if a watchlist slug
+ * exists in the snapshot's protocol list.
+ */
 function bySlug(protocols: SnapshotProtocol[]): Map<string, SnapshotProtocol> {
   return new Map(protocols.map((p) => [p.slug, p]));
 }
 
-/** The headline sentence's figures: how many watchlist slugs, how many rows, how many live protocols. */
+/**
+ * The headline sentence's figures: how many watchlist slugs, how many rows, how many live protocols.
+ *
+ * watchlist_size: the number of protocols in the watchlist (the floor).
+ * board_size: the number of rows in the pre-token board.
+ * early_size: the number of early-radar rows (below the watchlist floor).
+ * live_size: the number of live-token rows.
+ */
 export interface BoardSummary {
   watchlist_size: number;
   board_size: number;
@@ -386,7 +398,21 @@ export interface BoardSummary {
   live_size: number;
 }
 
-/** The protocols the board ranks, strongest first, with ranks 1..n. */
+/**
+ * The protocols the board ranks, strongest first, with ranks 1..n.
+ *
+ * The board is built in two phases:
+ * 1. The watchlist: every slug in snapshot.watchlist is included (the floor).
+ * 2. The early radar: pre-token protocols below the watchlist floor, by TVL,
+ *    capped at EARLY_ROWS (160).
+ *
+ * The combined set is scored with impliedValue and sorted by implied value
+ * descending. Ties are broken by slug (alphabetical).
+ *
+ * @param snapshot The parsed snapshot (as_of, floor_usd, watchlist, protocols).
+ * @param model The model constants (defaults to the built-in MODEL).
+ * @returns The ranked board rows.
+ */
 export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): BoardRow[] {
   const index = bySlug(snapshot.protocols);
   const chosen = new Map<string, SnapshotProtocol>();
