@@ -179,7 +179,14 @@ export interface FarmStep {
   time: string;
 }
 
-/** One row of board.json: the ranked board's row. */
+/**
+ * One row of board.json: the ranked board's row.
+ *
+ * Contains all the protocol's data plus the model's intermediate values
+ * (base_multiple, growth_pct, growth_multiplier, maturity_multiplier,
+ * category_multiplier) so the dashboard can explain how the implied value
+ * was computed. farm_steps is the array of action strings for the farm plan.
+ */
 export interface BoardRow {
   rank: number;
   slug: string;
@@ -206,7 +213,13 @@ export interface BoardRow {
   farm_steps: string[];
 }
 
-/** The dashboard's compact view of one row, with farm plans generated in the page. */
+/**
+ * The dashboard's compact view of one row, with farm plans generated in the page.
+ *
+ * This is the reduced version of BoardRow that gets sent to the dashboard.
+ * The farm_steps array is omitted here because the dashboard generates the
+ * farm plan on the client side (in app.js) using the same model constants.
+ */
 export interface RadarRow {
   rank: number;
   slug: string;
