@@ -16,6 +16,7 @@
   var state = { q: '', category: 'all', tab: 'pre-token', sort: 'implied', dir: -1, selected: null };
 
   // Currency formatting: USD with no decimals for the board's headline numbers.
+  // Uses Intl.NumberFormat for locale-aware formatting.
   var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   function fmtUsd(n) {
     if (n === null || n === undefined || !isFinite(n)) return 'n/a';
@@ -25,11 +26,14 @@
     return usd.format(n);
   }
   // Percentage formatting: signed, two decimals.
+  // Positive values get a '+' prefix; negative values keep the '-'.
   function fmtPct(n) {
     if (n === null || n === undefined || !isFinite(n)) return 'n/a';
     return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
   }
   // Age formatting: years for protocols over a year old, days otherwise.
+  // Protocols over 365 days show years with one decimal (e.g., "1.5y").
+  // Younger protocols show days as integers (e.g., "42d").
   function fmtAge(days) {
     if (days === null || days === undefined) return 'unknown';
     if (days >= 365) return (days / 365).toFixed(1) + 'y';
