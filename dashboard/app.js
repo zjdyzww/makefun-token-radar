@@ -336,6 +336,10 @@
   }
 
   // Render the model panel: the model's constants and formula, stated transparently.
+  // Shows the exact formula for implied value, with all model constants
+  // (base_multiple, growth_floor/cap, growth_weight, maturity_floor/range,
+  // unknown_age_days) interpolated into the text.
+  // Also explains that the same function scores every protocol.
   function modelPanel() {
     var m = DATA.model;
     return el('section', { class: 'panel model' },
@@ -352,6 +356,13 @@
   dialog.addEventListener('close', function () { state.selected = null; writeHash(); });
 
   // Open the detail drawer for a protocol: show the model's inputs and the farm plan.
+  // The drawer displays:
+  //   - Rank and name
+  //   - Category and chains
+  //   - Implied value breakdown (TVL, growth, age, multipliers, implied value)
+  //   - A note about the model version and that the page recomputes the row
+  //   - The 6-step farm plan
+  // Uses <dialog> with showModal() if available, otherwise falls back to open attribute.
   function openDetail(slug) {
     var row = DATA.rows.filter(function (r) { return r.slug === slug; })[0];
     if (!row) return;
@@ -396,6 +407,10 @@
   }
 
   // Render the entire dashboard: header, lede, controls, table, and model panel.
+  // Rebuilds the entire #board element from scratch on every call.
+  // The tab state determines whether the pre-token board or live table is shown.
+  // If a protocol is selected (state.selected), the detail drawer opens.
+  // Sets aria-busy to false when rendering is complete.
   function render() {
     app.textContent = '';
     var shell = el('div', { class: 'shell' });
