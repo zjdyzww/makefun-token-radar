@@ -2,11 +2,9 @@
 
 A web dashboard that ranks DefiLlama-tracked protocols with no token yet by what their launch would be worth, with a farm plan for each.
 
-Built for [make.fun token-radar-01](https://make.fun/c/token-radar-01).
-
-![token-radar-01](https://img.shields.io/badge/make.fun-token--radar--01-FB923C?style=flat-square)
-![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/zjdyzww/makefun-token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/zjdyzww/makefun-token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 ## How it works
 
