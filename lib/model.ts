@@ -341,15 +341,34 @@ export function impliedValue(protocol: SnapshotProtocol, asOf: string, model: Mo
   return { implied, growthPct, growthMult, maturityMult, catMult, age };
 }
 
-/** DefiLlama's version-marker rule: a name ending in a release is a pool of another protocol. */
+/**
+ * DefiLlama's version-marker rule: a name ending in a release is a pool of another protocol.
+ *
+ * Matches patterns like "Protocol V1", "Protocol v2.1", "Protocol 1.0".
+ * These are versioned pools, not independent protocols, and are excluded
+ * from the board to avoid double-counting.
+ */
 const VERSIONED = /\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/;
 
-/** Whether a protocol records no token at all. */
+/**
+ * Whether a protocol records no token at all.
+ *
+ * A pre-token protocol has no market cap, no CoinGecko ID, and no symbol.
+ * These are the protocols the board ranks, as they are potential token
+ * launches.
+ */
 export function isPreToken(p: SnapshotProtocol): boolean {
   return p.mcap_usd === null && p.gecko_id === null && p.symbol === null;
 }
 
-/** Whether a protocol is one the board may rank: pre-token, not an exchange, not a versioned pool. */
+/**
+ * Whether a protocol is one the board may rank: pre-token, not an exchange, not a versioned pool.
+ *
+ * The board only ranks protocols that are:
+ * 1. Pre-token (no token yet)
+ * 2. Not a CEX (centralized exchange)
+ * 3. Not a versioned pool (not a V1/v2.1 variant of another protocol)
+ */
 export function isRankable(p: SnapshotProtocol): boolean {
   return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name);
 }
