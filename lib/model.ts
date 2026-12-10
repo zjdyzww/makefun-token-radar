@@ -464,7 +464,12 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
 
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
-/** A step as one string: its action, then its cost and time, within the gate's 20..600 characters. */
+/**
+ * A step as one string: its action, then its cost and time, within the gate's 20..600 characters.
+ *
+ * Formats a FarmStep as a single string: "action Cost: X. Time: Y."
+ * Truncates to 600 characters if too long, pads to 20 characters if too short.
+ */
 export function stepText(step: FarmStep): string {
   let s = `${step.text} Cost: ${step.cost}. Time: ${step.time}.`;
   if (s.length > 600) s = `${s.slice(0, 596)}...`;
@@ -472,7 +477,12 @@ export function stepText(step: FarmStep): string {
   return s;
 }
 
-/** The first chain a protocol names, or a neutral phrase. */
+/**
+ * The first chain a protocol names, or a neutral phrase.
+ *
+ * Returns the first chain in p.chains, or "its main chain" if the list is empty.
+ * Used in farm step text generation.
+ */
 function chainOf(p: SnapshotProtocol): string {
   return p.chains.length > 0 ? p.chains[0]! : 'its main chain';
 }
