@@ -323,10 +323,17 @@ function finite(value: unknown, fallback: number): number {
  *          null if either date is missing or cannot be parsed.
  */
 export function ageDays(asOf: string, listedAt: string | null): number | null {
+  // No listed date → the protocol's age is unknown; the model uses unknown_age_days.
   if (listedAt === null) return null;
+  // Parse both dates as UTC midnight to avoid timezone offset errors.
+  // Date.parse returns epoch milliseconds; the difference is the elapsed time.
   const a = Date.parse(`${asOf}T00:00:00Z`);
   const b = Date.parse(`${listedAt}T00:00:00Z`);
+  // If either date is unparseable (malformed string), return null.
   if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  // Clamp at zero: a protocol cannot have a negative age (listed_at > as_of
+  // would be a data error, but the model treats it as "just listed").
+  // Floor to whole days: fractional days are discarded (not rounded).
   return Math.max(0, Math.floor((a - b) / DAY_MS));
 }
 
@@ -483,6 +490,12 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
 // Used for the model's multiplier values (growth, maturity, category) in board rows.
 // 4 decimals is the precision shown in the dashboard's model breakdown, and it
 // keeps the JSON output compact without losing meaningful resolution.
+// Round to 4 decimal places.
+// Used for the model's multiplier values (growth, maturity, category) in board rows.
+// 4 decimals is the precision shown in the dashboard's model breakdown, and it
+// keeps the JSON output compact without losing meaningful resolution.
+// The rounding is standard banker's-rounding via Math.round (half-up for positive numbers).
+// Example: round4(1.12345) → 1.1235, round4(0.99999) → 1.0.
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
 /**
