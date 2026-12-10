@@ -428,6 +428,11 @@ export function isRankable(p: SnapshotProtocol): boolean {
  * exists in the snapshot's protocol list.
  */
 function bySlug(protocols: SnapshotProtocol[]): Map<string, SnapshotProtocol> {
+  // Build a Map<slug, protocol> for O(1) lookup by slug.
+  // This is used by buildBoard() to check whether each watchlist slug
+  // has a corresponding protocol entry in the snapshot.
+  // If a watchlist slug has no matching protocol, it is silently skipped
+  // (the board's coverage check in boardIssue() will flag it later).
   return new Map(protocols.map((p) => [p.slug, p]));
 }
 
@@ -472,16 +477,27 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
   }
   // The early radar: pre-token protocols below the watchlist floor, by TVL, capped. Never a replacement
   // for a watchlist row: a chosen protocol stays chosen.
+  // Phase 2: the early radar. Find pre-token protocols below the watchlist floor,
+  // not already chosen, and rankable (not CEX, not versioned).
+  // Sort by TVL descending (largest first), then by slug for ties.
+  // Cap at EARLY_ROWS (160) — the radar shows the 160 largest below-floor protocols.
   const early = snapshot.protocols
     .filter((p) => !chosen.has(p.slug) && isRankable(p) && p.tvl_usd < snapshot.floor_usd)
     .sort((a, b) => b.tvl_usd - a.tvl_usd || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
     .slice(0, EARLY_ROWS);
+  // Add the early rows to the chosen set. A watchlist row is never replaced:
+  // if a protocol appears in both the watchlist and the early set, the watchlist
+  // version wins (it was added first).
   for (const p of early) chosen.set(p.slug, p);
 
+  // Score every chosen protocol with impliedValue. The model constants
+  // (base_multiple, growth_weight, etc.) are applied uniformly to all rows.
   const scored = [...chosen.values()].map((p) => {
     const { implied, growthPct, growthMult, maturityMult, catMult, age } = impliedValue(p, snapshot.as_of, model);
     return { p, implied, growthPct, growthMult, maturityMult, catMult, age };
   });
+  // Sort by implied value descending (highest first). Ties are broken by slug
+  // (alphabetical) to ensure deterministic ordering.
   scored.sort((a, b) => b.implied - a.implied || (a.p.slug < b.p.slug ? -1 : a.p.slug > b.p.slug ? 1 : 0));
   return scored.map((s, i) => ({
     rank: i + 1,
