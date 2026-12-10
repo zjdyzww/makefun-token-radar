@@ -311,6 +311,10 @@ const DAY_MS = 86_400_000;
  * malformed snapshot data.
  */
 function finite(value: unknown, fallback: number): number {
+  // Two-part check:
+  // 1. typeof value === 'number': rejects null, undefined, strings, booleans.
+  // 2. Number.isFinite(value): rejects NaN and Infinity (typeof passes for these).
+  // If either check fails, return the fallback (the caller's default).
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
@@ -551,8 +555,12 @@ const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
  * Truncates to 600 characters if too long, pads to 20 characters if too short.
  */
 export function stepText(step: FarmStep): string {
+  // Format: "action text Cost: X. Time: Y." — the gate requires each step
+  // to be a single string of 20..600 characters.
   let s = `${step.text} Cost: ${step.cost}. Time: ${step.time}.`;
+  // Truncate to 600 chars (596 + "..." = 599) if too long.
   if (s.length > 600) s = `${s.slice(0, 596)}...`;
+  // Pad to 20 chars (the gate's minimum) if too short.
   if (s.length < 20) s = `${s} Hold the position and check the protocol's own page.`;
   return s;
 }
