@@ -283,7 +283,13 @@ export interface RadarData {
   live: LiveRow[];
 }
 
-/** Why the snapshot is not one this model can score. */
+/**
+ * Why the snapshot is not one this model can score.
+ *
+ * Thrown when the snapshot is missing required fields, has a wrong structure,
+ * or contains data that cannot be processed (e.g., non-numeric TVL).
+ * The message explains exactly what went wrong.
+ */
 export class SnapshotError extends Error {
   constructor(message: string) {
     super(message);
@@ -293,12 +299,25 @@ export class SnapshotError extends Error {
 
 const DAY_MS = 86_400_000;
 
-/** A finite number, else `fallback`. */
+/**
+ * A finite number, else `fallback`.
+ *
+ * Defensive check: if value is not a finite number (null, undefined, NaN,
+ * Infinity, or non-numeric), return the fallback. Used to guard against
+ * malformed snapshot data.
+ */
 function finite(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
-/** A whole day count from `from` to `to`, clamped at zero; null when either date is absent or bad. */
+/**
+ * A whole day count from `from` to `to`, clamped at zero; null when either date is absent or bad.
+ *
+ * asOf: the snapshot date (YYYY-MM-DD format).
+ * listedAt: the date the token was listed (YYYY-MM-DD format), or null if unknown.
+ * Returns: the number of days between listedAt and asOf, clamped at zero.
+ *          null if either date is missing or cannot be parsed.
+ */
 export function ageDays(asOf: string, listedAt: string | null): number | null {
   if (listedAt === null) return null;
   const a = Date.parse(`${asOf}T00:00:00Z`);
