@@ -297,6 +297,10 @@ export class SnapshotError extends Error {
   }
 }
 
+// One day in milliseconds: 86,400,000 ms = 24h × 60min × 60sec × 1000ms.
+// Used by ageDays() to compute the day difference between two dates.
+// The value is a fixed constant, not derived from Date, to avoid timezone
+// edge cases (DST transitions can make a "day" 23 or 25 hours).
 const DAY_MS = 86_400_000;
 
 /**
@@ -326,7 +330,20 @@ export function ageDays(asOf: string, listedAt: string | null): number | null {
   return Math.max(0, Math.floor((a - b) / DAY_MS));
 }
 
-/** The four multipliers and the implied value one protocol gets under `model`. */
+/**
+ * The four multipliers and the implied value one protocol gets under `model`.
+ *
+ * The scoring pipeline:
+ * 1. Age: days since the protocol was first listed (null → unknown_age_days).
+ * 2. Growth: clamp(change_7d, growth_floor, growth_cap), then
+ *    growthMult = 1 + (growthPct / 100) × growth_weight.
+ * 3. Maturity: maturityMult = maturity_floor +
+ *    min(max(age, 0), maturity_days) / maturity_days × maturity_range.
+ * 4. Category: catMult from CATEGORY_MULT (token-hungry categories get a bonus).
+ * 5. Implied: max(1, round(tvl × base_multiple × growthMult × maturityMult × catMult)).
+ *
+ * No protocol name is ever special-cased: the same arithmetic scores every row.
+ */
 export function impliedValue(protocol: SnapshotProtocol, asOf: string, model: ModelConstants): { implied: number; growthPct: number; growthMult: number; maturityMult: number; catMult: number; age: number | null } {
   const age = ageDays(asOf, protocol.listed_at);
   const rawGrowth = finite(protocol.change_7d, 0);
@@ -462,6 +479,10 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
   }));
 }
 
+// Round to 4 decimal places.
+// Used for the model's multiplier values (growth, maturity, category) in board rows.
+// 4 decimals is the precision shown in the dashboard's model breakdown, and it
+// keeps the JSON output compact without losing meaningful resolution.
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
 /**
@@ -680,11 +701,21 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
 /**
  * The snapshot out of a file's text, refused unless it is the shape the model scores.
  *
- * Parses and validates the snapshot JSON. Throws SnapshotError if the JSON
- * is malformed or missing required fields.
+ * Validation sequence (each failure throws SnapshotError with a specific message):
+ * 1. JSON parse: must be valid JSON.
+ * 2. Object: must be a JSON object (not an array, not a primitive).
+ * 3. as_of: must be a string matching YYYY-MM-DD.
+ * 4. source: must be a string.
+ * 5. floor_usd: must be a positive safe integer.
+ * 6. protocols: must be an array of objects, each with slug (string),
+ *    name (string), and tvl_usd (finite number). Optional fields (category,
+ *    chains, change_7d, mcap_usd, listed_at, gecko_id, symbol) are
+ *    coerced to null or [] when absent or the wrong type.
+ * 7. watchlist: must be an array of strings.
  *
  * @param text The snapshot file's content.
  * @returns The parsed snapshot.
+ * @throws SnapshotError with a message describing exactly what went wrong.
  */
 export function parseSnapshot(text: string): Snapshot {
   let raw: unknown;
@@ -729,18 +760,25 @@ export function parseSnapshot(text: string): Snapshot {
 }
 
 /**
- * Why a board is not one the gate will take, or null: coverage, ranks, order, one shared implied value, and farm steps.
+ * Why a board is not one the gate will take, or null.
  *
- * Validates the board against the snapshot:
- * 1. Coverage: every watchlist slug must appear in the board.
- * 2. Ranks: ranks must be 1..n in order.
- * 3. Order: rows must be sorted by implied value descending.
- * 4. Implied value: rows must have distinct implied values (no ties).
- * 5. Farm steps: each row must have exactly 6 farm steps.
+ * Five validation checks, in order:
+ * 1. Coverage: every slug in snapshot.watchlist must appear in the board.
+ *    A missing watchlist slug means the board failed to rank a protocol the
+ *    floor demands — the board's coverage gate.
+ * 2. Ranks: the rank field must be a permutation of 1..n. If rank i+1 is
+ *    anything other than i+1, the board's ranking is broken.
+ * 3. Order: rows must be sorted by implied_value_usd descending. A row
+ *    that outranks the one before it is a sort bug.
+ * 4. Distinct implied values: if the first and last row share the same
+ *    implied value, the board "ranks nothing by value" — a constant-score
+ *    board is not a ranking.
+ * 5. Farm steps: each row must have 3..12 steps, each 20..600 characters,
+ *    and a positive safe-integer implied value.
  *
  * @param board The board rows to validate.
  * @param snapshot The snapshot the board was built from.
- * @returns null if the board is valid, or a string describing the issue.
+ * @returns null if the board is valid, or a string describing the first issue.
  */
 export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null {
   const slugs = new Set(board.map((r) => r.slug));
