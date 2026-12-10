@@ -145,6 +145,7 @@
       return hay.indexOf(q) >= 0;
     });
   }
+  // Sort the rows according to the current sort state (key + direction).
   function sortedRows(list) {
     var key = state.sort;
     return list.slice().sort(function (a, b) {
@@ -208,6 +209,7 @@
     );
   }
 
+  // Render a sortable column header: clicking toggles sort direction.
   function sortHeader(key, label) {
     return el('th', { scope: 'col' },
       el('button', { type: 'button', onclick: function () { if (state.sort === key) state.dir = -state.dir; else { state.sort = key; state.dir = -1; } render(); } },
