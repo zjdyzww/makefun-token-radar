@@ -162,6 +162,8 @@
     else window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }
 
+  // Filter the rows by the current query and category.
+  // Returns the rows that match both the text query and the category filter.
   function rows() {
     var q = state.q.trim().toLowerCase();
     return DATA.rows.filter(function (r) {
@@ -200,6 +202,11 @@
   }
 
   // Render the lede paragraph: summary of the board's coverage and model.
+  // Shows the headline sentence and the four key facts:
+  //   - Watchlist covered
+  //   - Pre-token rows scored
+  //   - Early rows below the floor
+  //   - Live-token protocols set aside
   function lede() {
     return el('section', { class: 'lede' },
       el('div', null,
@@ -216,6 +223,9 @@
   }
 
   // Render the controls: search box, category filter, and tab switcher.
+  // The search box filters by name, category, or chain.
+  // The category dropdown filters by protocol category.
+  // The tabs switch between the pre-token board and the live-token view.
   function controls() {
     var categories = Array.from(new Set(DATA.rows.map(function (r) { return r.category || 'Other'; }))).sort();
     var search = el('input', { type: 'search', id: 'q', placeholder: 'Search name, category or chain', value: state.q, 'aria-label': 'Search the board' });
