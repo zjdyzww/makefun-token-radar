@@ -144,6 +144,11 @@
     ].map(stepText);
   }
 
+  // Read the URL hash and restore the state from it.
+  // Supported hash parameters:
+  //   q        - search query
+  //   p        - selected protocol slug
+  //   category - category filter
   function readHash() {
     var hash = window.location.hash.replace(/^#/, '');
     if (!hash) return;
@@ -152,6 +157,9 @@
     if (params.get('p')) state.selected = params.get('p');
     if (params.get('category')) state.category = params.get('category');
   }
+  // Write the current state to the URL hash.
+  // Only non-default values are written (q, category if not 'all', selected slug).
+  // Uses history.replaceState to avoid polluting the browser history.
   function writeHash() {
     var params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
@@ -190,6 +198,10 @@
   }
 
   // Render the dashboard header: title, subtitle, and model version badge.
+  // Shows the "Token Radar" brand name and three meta spans:
+  //   - Snapshot date (as_of)
+  //   - Data source (DefiLlama protocol index)
+  //   - Model version
   function header() {
     return el('header', { class: 'top' },
       el('div', { class: 'brand' }, el('span', { class: 'mark' }), el('span', { class: 'brand-name', text: 'Token Radar' })),
