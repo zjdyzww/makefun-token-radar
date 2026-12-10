@@ -28,7 +28,10 @@ import { buildDossier } from './vendor/makefun-board.ts';
 // The repository root, resolved from this file's own URL so the program runs from any directory.
 const here = fileURLToPath(new URL('.', import.meta.url));
 
-/** The scorer's own caps (reference/gate.json): the text cap shapes the bytes, the rest refuse. */
+/** The scorer's own caps (reference/gate.json): the text cap shapes the bytes, the rest refuse.
+ * TEXT_MAX_BYTES is the maximum size of the board.json text field (64 KiB).
+ * SCREENSHOT_CAPS limits the number and size of screenshots (4 images, 512 KiB each).
+ * IMAGE_NAME validates the screenshot filenames (alphanumeric + dot/underscore/hyphen). */
 const TEXT_MAX_BYTES = 65_536;
 const SCREENSHOT_CAPS = { max: 4, max_bytes: 524_288 };
 const IMAGE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
