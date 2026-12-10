@@ -22,7 +22,20 @@
 // The constants are the house model's, stated in the dashboard and changeable in the model sandbox. No
 // protocol name is ever special-cased: the same function scores every row.
 
-/** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
+/**
+ * The snapshot's protocol entry: exactly the ten fields the sealed input carries.
+ *
+ * slug: unique identifier for the protocol (lowercase, hyphen-separated).
+ * name: human-readable display name.
+ * category: DeFi category (Lending, Yield, Perps, etc.), null if unknown.
+ * chains: array of blockchain names where the protocol operates.
+ * tvl_usd: total value locked in USD.
+ * change_7d: 7-day TVL change in percent, null if unavailable.
+ * mcap_usd: token market cap in USD, null if pre-token.
+ * listed_at: ISO date of token listing, null if pre-token.
+ * gecko_id: CoinGecko identifier, null if pre-token.
+ * symbol: token ticker symbol, null if pre-token.
+ */
 export interface SnapshotProtocol {
   slug: string;
   name: string;
@@ -36,7 +49,13 @@ export interface SnapshotProtocol {
   symbol: string | null;
 }
 
-/** The whole snapshot document. */
+/**
+ * The whole snapshot document.
+ *
+ * protocols: the complete set of protocol entries from the sealed input.
+ * watchlist: the ordered list of slugs that form the board's floor.
+ * generated_at: ISO timestamp of when the snapshot was taken.
+ */
 export interface Snapshot {
   as_of: string;
   source: string;
@@ -67,6 +86,8 @@ export interface ModelConstants {
   unknown_age_days: number;
 }
 
+// The model's default constants, as stated in the dashboard's model panel.
+// These values are the "house model" and may be changed in the model sandbox.
 export const MODEL: ModelConstants = {
   base_multiple: 0.25,
   growth_weight: 0.5,
@@ -82,6 +103,14 @@ export const MODEL: ModelConstants = {
  * Category multipliers: protocols in token-hungry categories get a bonus because
  * their users expect a token and the launch demand is higher. Categories with
  * lower token expectations (infrastructure, oracles) get a discount.
+ *
+ * Rationale:
+ * - Lending/Borrowing (1.3): users expect a governance token for risk-taking
+ * - Yield (1.25): aggressive strategies attract token demand
+ * - Perps (1.2): high leverage implies high engagement
+ * - DEXs (1.15): liquidity providers expect incentives
+ * - Infrastructure (0.8): B2B focus, lower retail token demand
+ * - Oracle/Data (0.85): infrastructure, lower direct token utility
  */
 export const CATEGORY_MULT: Record<string, number> = {
   'Lending': 1.3,
