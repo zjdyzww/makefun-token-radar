@@ -728,7 +728,20 @@ export function parseSnapshot(text: string): Snapshot {
   };
 }
 
-/** Why a board is not one the gate will take, or null: coverage, ranks, order, one shared implied value, and farm steps. */
+/**
+ * Why a board is not one the gate will take, or null: coverage, ranks, order, one shared implied value, and farm steps.
+ *
+ * Validates the board against the snapshot:
+ * 1. Coverage: every watchlist slug must appear in the board.
+ * 2. Ranks: ranks must be 1..n in order.
+ * 3. Order: rows must be sorted by implied value descending.
+ * 4. Implied value: rows must have distinct implied values (no ties).
+ * 5. Farm steps: each row must have exactly 6 farm steps.
+ *
+ * @param board The board rows to validate.
+ * @param snapshot The snapshot the board was built from.
+ * @returns null if the board is valid, or a string describing the issue.
+ */
 export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null {
   const slugs = new Set(board.map((r) => r.slug));
   const missing = snapshot.watchlist.filter((s) => !slugs.has(s));
