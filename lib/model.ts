@@ -352,15 +352,27 @@ export function ageDays(asOf: string, listedAt: string | null): number | null {
  * No protocol name is ever special-cased: the same arithmetic scores every row.
  */
 export function impliedValue(protocol: SnapshotProtocol, asOf: string, model: ModelConstants): { implied: number; growthPct: number; growthMult: number; maturityMult: number; catMult: number; age: number | null } {
+  // Step 1: age in days, or null if the protocol has no listed date.
   const age = ageDays(asOf, protocol.listed_at);
+  // Step 2: growth rate, clamped to [growth_floor, growth_cap].
+  // If change_7d is missing or non-finite, treat it as 0% (no growth signal).
   const rawGrowth = finite(protocol.change_7d, 0);
   const growthPct = Math.min(model.growth_cap, Math.max(model.growth_floor, rawGrowth));
+  // Step 3: growth multiplier = 1 + (growthPct / 100) × growth_weight.
+  // A 100% growth rate with weight 0.5 gives a 1.5× multiplier.
   const growthMult = 1 + (growthPct / 100) * model.growth_weight;
+  // Step 4: maturity multiplier. Younger protocols get a lower multiplier.
+  // age is clamped to [0, maturity_days]; unknown age uses unknown_age_days.
   const ageForModel = age ?? model.unknown_age_days;
   const maturityMult = model.maturity_floor + (Math.min(Math.max(ageForModel, 0), model.maturity_days) / model.maturity_days) * model.maturity_range;
-  // Category bonus: protocols in token-hungry categories get a multiplier.
+  // Step 5: category bonus. Token-hungry categories (Lending, Yield, Perps)
+  // get a multiplier > 1.0; infrastructure categories (Oracle, Infrastructure)
+  // get < 1.0. Unknown categories get the default (1.0).
   const catMult = protocol.category ? (CATEGORY_MULT[protocol.category] ?? DEFAULT_CATEGORY_MULT) : DEFAULT_CATEGORY_MULT;
+  // Step 6: base = TVL × base_multiple (the fraction of TVL that forms the base).
   const base = protocol.tvl_usd * model.base_multiple;
+  // Step 7: implied value = base × growthMult × maturityMult × catMult.
+  // Round to whole dollars; clamp at $1 minimum (a protocol can never be worth $0).
   const implied = Math.max(1, Math.round(base * growthMult * maturityMult * catMult));
   return { implied, growthPct, growthMult, maturityMult, catMult, age };
 }
@@ -372,6 +384,12 @@ export function impliedValue(protocol: SnapshotProtocol, asOf: string, model: Mo
  * These are versioned pools, not independent protocols, and are excluded
  * from the board to avoid double-counting.
  */
+// Version-marker pattern: matches protocol names ending in a version suffix.
+// Examples that match: "Aave V1", "Compound v2.1", "Lido 2.0".
+// These are versioned pools (upgrades of the same protocol), not independent
+// protocols. Including them would double-count the parent protocol's TVL.
+// The pattern requires a space before the version marker to avoid matching
+// names that legitimately contain digits (e.g., "3Com", "2Sigma").
 const VERSIONED = /\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/;
 
 /**
@@ -382,6 +400,12 @@ const VERSIONED = /\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/;
  * launches.
  */
 export function isPreToken(p: SnapshotProtocol): boolean {
+  // A protocol is pre-token when all three token fields are null.
+  // mcap_usd: no market cap (no token trading).
+  // gecko_id: no CoinGecko listing (no token identity).
+  // symbol: no ticker symbol (no token exists).
+  // All three must be null; a protocol with a symbol but no mcap is
+  // treated as having a token (data error, but the model is conservative).
   return p.mcap_usd === null && p.gecko_id === null && p.symbol === null;
 }
 
