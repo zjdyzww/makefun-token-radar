@@ -237,7 +237,13 @@ export interface RadarRow {
   category_multiplier: number;
 }
 
-/** A live-token protocol: it already trades, so the board shows the market's own value, not a model's. */
+/**
+ * A live-token protocol: it already trades, so the board shows the market's own value, not a model's.
+ *
+ * These protocols have a token (market cap, symbol, gecko_id) and are shown
+ * separately from the pre-token board. The dashboard displays them in the
+ * "Live token" tab with their real market data.
+ */
 export interface LiveRow {
   slug: string;
   name: string;
@@ -248,7 +254,21 @@ export interface LiveRow {
   change_7d: number | null;
 }
 
-/** Everything the dashboard needs: the board, the live set, and the model it runs. */
+/**
+ * Everything the dashboard needs: the board, the live set, and the model it runs.
+ *
+ * as_of: the snapshot timestamp (ISO format).
+ * source: the data source name (e.g., "DeFiLlama").
+ * floor_usd: the watchlist floor (minimum TVL for the watchlist).
+ * model: the model constants used to score the board.
+ * model_version: the model's version label (e.g., "radar-2").
+ * watchlist_size: the number of protocols in the watchlist.
+ * board_size: the number of rows in the pre-token board.
+ * early_size: the number of early-radar rows (below the watchlist floor).
+ * live_size: the number of live-token rows.
+ * rows: the pre-token board rows (ranked).
+ * live: the live-token rows (by market cap).
+ */
 export interface RadarData {
   as_of: string;
   source: string;
