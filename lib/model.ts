@@ -600,7 +600,12 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   ];
 }
 
-/** The live-token protocols, by market cap, for the dashboard's Live token view. */
+/**
+ * The live-token protocols, by market cap, for the dashboard's Live token view.
+ *
+ * Filters out pre-token protocols and CEXs, sorts by market cap descending
+ * (then TVL), and takes the top LIVE_ROWS (24).
+ */
 export function liveRows(snapshot: Snapshot): LiveRow[] {
   return snapshot.protocols
     .filter((p) => !isPreToken(p) && p.category !== 'CEX')
@@ -617,7 +622,12 @@ export function liveRows(snapshot: Snapshot): LiveRow[] {
     }));
 }
 
-/** A board row's compact form for data.js, with the farm plan generated in the page. */
+/**
+ * A board row's compact form for data.js, with the farm plan generated in the page.
+ *
+ * Converts a BoardRow to a RadarRow by stripping the farm_steps array
+ * (the dashboard generates the farm plan on the client side).
+ */
 export function radarRow(row: BoardRow): RadarRow {
   return {
     rank: row.rank,
