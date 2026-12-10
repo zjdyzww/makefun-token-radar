@@ -160,6 +160,7 @@
     });
   }
 
+  // Render the dashboard header: title, subtitle, and model version badge.
   function header() {
     return el('header', { class: 'top' },
       el('div', { class: 'brand' }, el('span', { class: 'mark' }), el('span', { class: 'brand-name', text: 'Token Radar' })),
@@ -171,6 +172,7 @@
     );
   }
 
+  // Render the lede paragraph: summary of the board's coverage and model.
   function lede() {
     return el('section', { class: 'lede' },
       el('div', null,
@@ -186,6 +188,7 @@
     );
   }
 
+  // Render the controls: search box, category filter, and tab switcher.
   function controls() {
     var categories = Array.from(new Set(DATA.rows.map(function (r) { return r.category || 'Other'; }))).sort();
     var search = el('input', { type: 'search', id: 'q', placeholder: 'Search name, category or chain', value: state.q, 'aria-label': 'Search the board' });
@@ -294,6 +297,7 @@
     );
   }
 
+  // Render the model panel: the model's constants and formula, stated transparently.
   function modelPanel() {
     var m = DATA.model;
     return el('section', { class: 'panel model' },
