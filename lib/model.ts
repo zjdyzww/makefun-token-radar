@@ -132,19 +132,47 @@ export const CATEGORY_MULT: Record<string, number> = {
   'NFT': 0.9,
 };
 
-/** Fallback multiplier for categories not in the map. */
+/**
+ * Fallback multiplier for categories not in the map.
+ *
+ * When a protocol's category is not in CATEGORY_MULT, use 1.0 (no adjustment).
+ * This ensures every protocol gets a score, even with unknown categories.
+ */
 const DEFAULT_CATEGORY_MULT = 1.0;
 
-/** The model's version label: the dashboard names it and the rules quote it. */
+/**
+ * The model's version label: the dashboard names it and the rules quote it.
+ *
+ * radar-2: the second iteration of the token radar model.
+ * The version is displayed in the dashboard's model panel and cited in the rules.
+ */
 export const MODEL_VERSION = 'radar-2';
 
-/** How many pre-token protocols below the watchlist floor the early radar carries, by TVL. */
+/**
+ * How many pre-token protocols below the watchlist floor the early radar carries, by TVL.
+ *
+ * The early radar finds pre-token protocols that are not yet on the watchlist.
+ * 160 rows is the default; the dashboard can adjust this in the model sandbox.
+ * Sorted by TVL descending (largest protocols first).
+ */
 export const EARLY_ROWS = 160;
 
-/** How many live-token protocols the Live token view carries, by market cap. */
+/**
+ * How many live-token protocols the Live token view carries, by market cap.
+ *
+ * The live token view shows protocols with market data (TVL, growth, market cap).
+ * 24 rows is the default; the dashboard can adjust this in the model sandbox.
+ * Sorted by market cap descending (largest protocols first).
+ */
 export const LIVE_ROWS = 24;
 
-/** A farm step: the action, what it costs, and how long it takes. */
+/**
+ * A farm step: the action, what it costs, and how long it takes.
+ *
+ * text: the action to take (e.g., "Set up a fresh wallet on Base").
+ * cost: the capital required (e.g., "$250 of USDC").
+ * time: the time required (e.g., "30 minutes").
+ */
 export interface FarmStep {
   text: string;
   cost: string;
