@@ -214,6 +214,7 @@
     );
   }
 
+  // Render the pre-token board table: ranked protocols with TVL, growth, age, and implied value.
   function boardTable() {
     var list = sortedRows(rows());
     if (list.length === 0) {
@@ -269,6 +270,7 @@
     );
   }
 
+  // Render the live token table: protocols with market data (TVL, growth, market cap).
   function liveTable() {
     var tbody = el('tbody');
     DATA.live.forEach(function (r) {
