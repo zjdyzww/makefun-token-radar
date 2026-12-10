@@ -1,6 +1,12 @@
 // Token Radar's plain dashboard. It reads window.RADAR (written beside dashboard/ by main.ts) and
 // renders the ranked board, a filterable table, a per-protocol detail drawer with the model's own
 // inputs and the protocol's farm plan. No network: every byte it shows is in data.js.
+//
+// Design notes:
+// - The model is recomputed in the page from the snapshot figures, so the page's code and the board's
+//   data are visibly the same arithmetic.
+// - No protocol name is ever special-cased: the same function scores every row.
+// - The farm plan is derived from the protocol's own record (category, chains, TVL, age).
 (function () {
   'use strict';
 
@@ -9,6 +15,7 @@
   var app = document.getElementById('board');
   var state = { q: '', category: 'all', tab: 'pre-token', sort: 'implied', dir: -1, selected: null };
 
+  // Currency formatting: USD with no decimals for the board's headline numbers.
   var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   function fmtUsd(n) {
     if (n === null || n === undefined || !isFinite(n)) return 'n/a';
@@ -17,10 +24,12 @@
     if (Math.abs(n) >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
     return usd.format(n);
   }
+  // Percentage formatting: signed, two decimals.
   function fmtPct(n) {
     if (n === null || n === undefined || !isFinite(n)) return 'n/a';
     return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
   }
+  // Age formatting: years for protocols over a year old, days otherwise.
   function fmtAge(days) {
     if (days === null || days === undefined) return 'unknown';
     if (days >= 365) return (days / 365).toFixed(1) + 'y';

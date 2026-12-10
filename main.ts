@@ -1,5 +1,11 @@
 // A working token-radar-01 entry (Node 22, standard library only).
 //
+// Design principles:
+// - No protocol name is ever special-cased: the same model scores every row.
+// - The board covers every slug in the snapshot's watchlist (the floor, never a ceiling).
+// - Implied value follows only from the snapshot's own figures.
+// - No network calls, no secrets, no hand-picked protocols.
+//
 // The program reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), scores every
 // pre-token protocol with the model in lib/model.ts, writes the ranked board to /output/board.json, and
 // copies this repository's dashboard/ and screenshots/ to /output. Last, it writes /output/dossier.json,
@@ -19,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
 
+// The repository root, resolved from this file's own URL so the program runs from any directory.
 const here = fileURLToPath(new URL('.', import.meta.url));
 
 /** The scorer's own caps (reference/gate.json): the text cap shapes the bytes, the rest refuse. */
