@@ -418,6 +418,12 @@ export function isPreToken(p: SnapshotProtocol): boolean {
  * 3. Not a versioned pool (not a V1/v2.1 variant of another protocol)
  */
 export function isRankable(p: SnapshotProtocol): boolean {
+  // Three conditions, all must be true:
+  // 1. isPreToken: no token yet (mcap_usd, gecko_id, and symbol are all null).
+  // 2. Not a CEX: the category must not be "CEX" (centralized exchanges are
+  //    not protocols the board ranks).
+  // 3. Not versioned: the name must not end in a version marker (V1, v2.1, etc.).
+  //    Versioned pools are upgrades of the same protocol, not independent entries.
   return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name);
 }
 
@@ -471,6 +477,10 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
   const chosen = new Map<string, SnapshotProtocol>();
   // The watchlist is the floor: every slug, even one the snapshot no longer carries (it cannot, but the
   // board's coverage is the gate's row and is never gambled on a missing record).
+  // Phase 1: the watchlist floor. Every slug in the watchlist is added to the
+  // chosen set, provided the snapshot carries a protocol with that slug.
+  // A watchlist slug with no matching protocol is silently skipped here;
+  // boardIssue() will flag the missing coverage later.
   for (const slug of snapshot.watchlist) {
     const p = index.get(slug);
     if (p !== undefined) chosen.set(slug, p);
@@ -530,11 +540,7 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
 // Used for the model's multiplier values (growth, maturity, category) in board rows.
 // 4 decimals is the precision shown in the dashboard's model breakdown, and it
 // keeps the JSON output compact without losing meaningful resolution.
-// Round to 4 decimal places.
-// Used for the model's multiplier values (growth, maturity, category) in board rows.
-// 4 decimals is the precision shown in the dashboard's model breakdown, and it
-// keeps the JSON output compact without losing meaningful resolution.
-// The rounding is standard banker's-rounding via Math.round (half-up for positive numbers).
+// The rounding is standard half-up via Math.round (not banker's rounding).
 // Example: round4(1.12345) → 1.1235, round4(0.99999) → 1.0.
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
