@@ -487,7 +487,15 @@ function chainOf(p: SnapshotProtocol): string {
   return p.chains.length > 0 ? p.chains[0]! : 'its main chain';
 }
 
-/** How much capital one farm position needs, from the protocol's own TVL. */
+/**
+ * How much capital one farm position needs, from the protocol's own TVL.
+ *
+ * Larger protocols get larger positions:
+ * - TVL >= $5B: $250
+ * - TVL >= $1B: $150
+ * - TVL >= $100M: $100
+ * - Otherwise: $50
+ */
 function capitalFor(p: SnapshotProtocol): number {
   if (p.tvl_usd >= 5_000_000_000) return 250;
   if (p.tvl_usd >= 1_000_000_000) return 150;
@@ -495,7 +503,14 @@ function capitalFor(p: SnapshotProtocol): number {
   return 50;
 }
 
-/** How long to hold, from the protocol's age: younger protocols get a longer qualifying window. */
+/**
+ * How long to hold, from the protocol's age: younger protocols get a longer qualifying window.
+ *
+ * - age < 180 days: 60 days
+ * - age < 365 days: 45 days
+ * - age >= 365 days: 30 days
+ * - age unknown: 30 days
+ */
 function holdDaysFor(age: number | null): number {
   if (age === null) return 30;
   if (age < 180) return 60;
@@ -503,7 +518,22 @@ function holdDaysFor(age: number | null): number {
   return 30;
 }
 
-/** The category's one action, in the words a farmer can follow. */
+/**
+ * The category's one action, in the words a farmer can follow.
+ *
+ * Returns a single action sentence based on the protocol's category:
+ * - Lending/CDP: "Supply $X of USDC to Y on Z and keep the position open."
+ * - DEX/Yield: "Provide $X of liquidity to Y's main pool on Z and keep the position open."
+ * - Bridge: "Bridge $X of USDC to Z through Y and use the bridged funds in its app."
+ * - Staking/Restaking: "Stake $X of the chain's staking asset through Y and keep the receipt."
+ * - Perpetuals/Derivatives: "Deposit $X of USDC as margin on Y and open one small hedge."
+ * - Prediction: "Fund $X and place one market position on Y."
+ * - Curator/Allocator: "Deposit $X into a Y vault on Z and keep the shares."
+ * - Stable: "Mint or deposit $X of the stable asset through Y on Z."
+ * - RWA: "Mint $X of the protocol's yield asset on Z and hold it."
+ * - Insurance: "Buy $X of cover from Y on Z and keep the policy."
+ * - Default: "Deposit $X of USDC into Y on Z and keep the position open."
+ */
 function actionFor(p: SnapshotProtocol, capital: number, chain: string): string {
   const c = (p.category ?? '').toLowerCase();
   const name = p.name;
